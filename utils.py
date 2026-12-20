@@ -204,7 +204,7 @@ def _get_smtp_credentials() -> Tuple[Optional[str], Optional[str]]:
     if sender:
         sender = str(sender).strip()
     if password:
-        password = str(password).strip()
+        password = str(password).replace(" ", "").strip()
 
     return (sender or None), (password or None)
 
@@ -263,19 +263,39 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
     msg.attach(MIMEText(text_body, "plain"))
     msg.attach(MIMEText(html_body, "html"))
 
+    context = ssl.create_default_context()
+    last_error: Optional[Exception] = None
+
+    # 1. Try STARTTLS on port 587 (most reliable on cloud containers like Streamlit Cloud)
     try:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context, timeout=15) as server:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
+            server.ehlo()
+            server.starttls(context=context)
+            server.ehlo()
             server.login(sender_email, app_password)
             server.sendmail(sender_email, recipient_email, msg.as_string())
         return True, f"Verification code sent to {recipient_email}."
     except smtplib.SMTPAuthenticationError:
         return (
             False,
-            "SMTP authentication failed. Verify SENDER_EMAIL and Gmail App Password in Secrets.",
+            "SMTP authentication failed. Verify SENDER_EMAIL and 16-char Gmail App Password in Streamlit Secrets.",
         )
     except Exception as exc:
-        return False, f"Failed to send verification email: {exc}"
+        last_error = exc
+
+    # 2. Fallback to SMTP_SSL on port 465
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context, timeout=20) as server:
+            server.login(sender_email, app_password)
+            server.sendmail(sender_email, recipient_email, msg.as_string())
+        return True, f"Verification code sent to {recipient_email}."
+    except smtplib.SMTPAuthenticationError:
+        return (
+            False,
+            "SMTP authentication failed. Verify SENDER_EMAIL and 16-char Gmail App Password in Streamlit Secrets.",
+        )
+    except Exception as exc:
+        return False, f"Failed to send verification email: {exc} (587 error: {last_error})"
 
 
 def format_date(date_str: str) -> str:

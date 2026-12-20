@@ -4,6 +4,8 @@ import random
 import re
 import smtplib
 import ssl
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -209,6 +211,19 @@ def _get_smtp_credentials() -> Tuple[Optional[str], Optional[str]]:
     return (sender or None), (password or None)
 
 
+def _get_secret_or_env(key: str) -> Optional[str]:
+    """Read a secret from st.secrets first, then environment variables."""
+    try:
+        if hasattr(st, "secrets") and key in st.secrets:
+            val = str(st.secrets[key]).strip()
+            if val:
+                return val
+    except Exception:
+        pass
+    val = os.getenv(key, "").strip()
+    return val if val else None
+
+
 def generate_otp(length: int = 6) -> str:
     """Generate a numeric one-time password."""
     return "".join(str(random.randint(0, 9)) for _ in range(length))
@@ -216,17 +231,12 @@ def generate_otp(length: int = 6) -> str:
 
 def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> Tuple[bool, str]:
     """
-    Send a 6-digit verification OTP to the user's email via Gmail SMTP SSL (port 465).
-    Credentials are read strictly from st.secrets or environment variables.
+    Send a 6-digit verification OTP to the user's email.
+    Priority:
+      1. OTP_WEBHOOK_URL (Google Apps Script / HTTPS webhook over port 443 — never blocked on Streamlit Cloud)
+      2. BREVO_API_KEY (Brevo transactional HTTPS API over port 443)
+      3. Gmail SMTP (port 587 STARTTLS -> port 465 SSL)
     """
-    sender_email, app_password = _get_smtp_credentials()
-
-    if not sender_email or not app_password:
-        return (
-            False,
-            "Email OTP service is not configured. Set SENDER_EMAIL and APP_PASSWORD in Streamlit Secrets or .env.",
-        )
-
     display_name = user_name.strip() if user_name and user_name.strip() else "there"
 
     subject = "Your LifeOps AI v2.0 Verification Code"
@@ -256,6 +266,68 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
         "If you did not request this code, please ignore this email.\n"
     )
 
+    # 1. HTTPS Webhook / Google Apps Script (bypasses Streamlit Cloud SMTP port blocks)
+    webhook_url = _get_secret_or_env("OTP_WEBHOOK_URL")
+    if webhook_url:
+        try:
+            payload = json.dumps(
+                {
+                    "to": recipient_email,
+                    "subject": subject,
+                    "html": html_body,
+                    "text": text_body,
+                    "otp": otp_code,
+                    "name": display_name,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                webhook_url,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                if 200 <= resp.status < 300:
+                    return True, f"Verification code sent to {recipient_email}."
+        except Exception as exc:
+            return False, f"OTP Webhook error: {exc}"
+
+    # 2. Brevo HTTPS API (optional alternative over port 443)
+    brevo_key = _get_secret_or_env("BREVO_API_KEY")
+    sender_email, app_password = _get_smtp_credentials()
+    if brevo_key and sender_email:
+        try:
+            payload = json.dumps(
+                {
+                    "sender": {"name": "LifeOps AI", "email": sender_email},
+                    "to": [{"email": recipient_email, "name": display_name}],
+                    "subject": subject,
+                    "htmlContent": html_body,
+                    "textContent": text_body,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "api-key": brevo_key,
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                if 200 <= resp.status < 300:
+                    return True, f"Verification code sent to {recipient_email}."
+        except Exception as exc:
+            return False, f"Brevo API error: {exc}"
+
+    # 3. Direct Gmail SMTP (works locally or on hosts allowing outbound ports 587/465)
+    if not sender_email or not app_password:
+        return (
+            False,
+            "Email OTP service is not configured. Set OTP_WEBHOOK_URL (recommended for Streamlit Cloud) or SENDER_EMAIL + APP_PASSWORD in Secrets.",
+        )
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
     msg["From"] = f"LifeOps AI <{sender_email}>"
@@ -266,7 +338,6 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
     context = ssl.create_default_context()
     last_error: Optional[Exception] = None
 
-    # 1. Try STARTTLS on port 587 (most reliable on cloud containers like Streamlit Cloud)
     try:
         with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
             server.ehlo()
@@ -283,7 +354,6 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
     except Exception as exc:
         last_error = exc
 
-    # 2. Fallback to SMTP_SSL on port 465
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context, timeout=20) as server:
             server.login(sender_email, app_password)
@@ -295,7 +365,10 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
             "SMTP authentication failed. Verify SENDER_EMAIL and 16-char Gmail App Password in Streamlit Secrets.",
         )
     except Exception as exc:
-        return False, f"Failed to send verification email: {exc} (587 error: {last_error})"
+        return (
+            False,
+            f"SMTP ports 587/465 were closed by host ({exc}; 587: {last_error}). On Streamlit Cloud, add OTP_WEBHOOK_URL in Secrets to send via HTTPS.",
+        )
 
 
 def format_date(date_str: str) -> str:

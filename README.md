@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=26&pause=1000&color=6366F1&center=true&vCenter=true&width=760&lines=LifeOps+AI+v2.0+%E2%80%94+Autonomous+Personal+Operations;Multi-Agent+Health,+Finance+%26+Study+Intelligence;Real+Email+OTP+Auth+%2B+Adaptive+Command+Center" alt="LifeOps AI v2.0 Typing Banner" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&pause=1000&color=6366F1&center=true&vCenter=true&width=760&lines=LifeOps+AI+v2.0+%E2%80%94+Autonomous+Personal+Operations;Multi-Agent+Health,+Finance+%26+Study+Intelligence;Real+Email+OTP+Auth+%2B+Adaptive+Command+Center" alt="LifeOps AI v2.0 Typing Banner" />
 
 # 🤖 LifeOps AI v2.0
 

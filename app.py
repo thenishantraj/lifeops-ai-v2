@@ -473,45 +473,168 @@ def dashboard_page() -> None:
         if s_fig:
             st.plotly_chart(s_fig, use_container_width=True)
 
+    f_exp, f_bud = create_finance_chart(st.session_state.demo_transactions, st.session_state.demo_budgets)
+    if f_exp or f_bud:
+        fc1, fc2 = st.columns(2)
+        with fc1:
+            if f_exp:
+                st.plotly_chart(f_exp, use_container_width=True)
+        with fc2:
+            if f_bud:
+                st.plotly_chart(f_bud, use_container_width=True)
+
     if not st.session_state.authenticated:
         st.info("💡 You are currently viewing the interactive Dashboard. **Sign In or Verify with Email OTP** anytime to save your personal records permanently in SQLite.")
 
 
 def ai_analysis_page() -> None:
-    """Multi-Agent AI Analysis Command Center with report export."""
+    """Multi-Agent AI Analysis Command Center with full interactive telemetry inputs & report export."""
     st.markdown(
         """
         <div class="lifeops-hero">
             <span class="lifeops-hero-badge">🧠 MULTI-AGENT CREW ORCHESTRATOR</span>
             <h1>AI Command Center & Cross-Domain Planner</h1>
-            <p>Synthesizes your Health, Finance, and Study telemetry into a unified, conflict-free operating plan.</p>
+            <p>Adjust your real Health, Finance, and Study telemetry below and run all 4 AI agents together for a personalized life plan.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+    latest_health = st.session_state.health_logs[-1] if st.session_state.health_logs else {
+        "sleep_hours": 7.0,
+        "energy_level": 7,
+        "stress_level": 5,
+    }
+    try:
+        default_exam_dt = datetime.strptime(str(st.session_state.exam_date), "%Y-%m-%d").date()
+    except Exception:
+        default_exam_dt = (datetime.now() + timedelta(days=30)).date()
+
+    freq_options = ["Daily", "4x/week", "2-3x/week", "Rarely"]
+    default_freq_idx = (
+        freq_options.index(st.session_state.exercise_frequency)
+        if st.session_state.exercise_frequency in freq_options
+        else 1
+    )
+
     with st.form("ai_run_form"):
+        st.markdown("#### 🎛️ Your Current Telemetry (Customize Before Analysis)")
+        col_h, col_f, col_s = st.columns(3)
+
+        with col_h:
+            st.markdown("**❤️ Health & Wellness**")
+            sleep_hours = st.slider(
+                "Sleep Hours (last night)",
+                min_value=3.0,
+                max_value=12.0,
+                value=float(latest_health.get("sleep_hours", 7.0)),
+                step=0.5,
+            )
+            stress_level = st.slider(
+                "Stress Level (1–10)",
+                min_value=1,
+                max_value=10,
+                value=int(latest_health.get("stress_level", 5)),
+            )
+            energy_level = st.slider(
+                "Energy Level (1–10)",
+                min_value=1,
+                max_value=10,
+                value=int(latest_health.get("energy_level", 7)),
+            )
+            exercise_freq = st.selectbox(
+                "Exercise Frequency",
+                freq_options,
+                index=default_freq_idx,
+            )
+
+        with col_f:
+            st.markdown("**💳 Finance & Budget**")
+            monthly_budget = st.number_input(
+                "Monthly Budget (₹)",
+                min_value=1000.0,
+                value=float(st.session_state.monthly_budget),
+                step=500.0,
+            )
+            current_expenses = st.number_input(
+                "Current Expenses (₹)",
+                min_value=0.0,
+                value=float(st.session_state.current_expenses),
+                step=500.0,
+            )
+            est_savings = max(0.0, monthly_budget - current_expenses)
+            st.caption(f"Projected Monthly Savings: **₹{est_savings:,.0f}**")
+
+        with col_s:
+            st.markdown("**📚 Study & Exam Horizon**")
+            exam_date = st.date_input(
+                "Target Exam / Milestone Date",
+                value=default_exam_dt,
+            )
+            study_hours = st.slider(
+                "Daily Study Hours",
+                min_value=0.5,
+                max_value=14.0,
+                value=float(st.session_state.daily_study_hours),
+                step=0.5,
+            )
+            focus_goal = st.text_input(
+                "Current Focus / Exam Subject",
+                value="DSA, System Design & Core CS",
+            )
+
         problem = st.text_area(
             "What is your primary goal or challenge right now?",
-            value="Balance 4 hours of daily interview/exam prep with 7.5 hours of sleep while keeping monthly expenses under ₹18,000.",
-            height=90,
+            value="Balance daily exam/interview prep with healthy sleep and stress while staying within my monthly budget.",
+            height=85,
         )
         run_btn = st.form_submit_button("🚀 Run 4-Agent LifeOps Analysis", type="primary", use_container_width=True)
 
     if run_btn:
+        # Persist updated telemetry into session_state
+        st.session_state.monthly_budget = monthly_budget
+        st.session_state.current_expenses = current_expenses
+        st.session_state.exam_date = exam_date.strftime("%Y-%m-%d")
+        st.session_state.daily_study_hours = study_hours
+        st.session_state.exercise_frequency = exercise_freq
+        st.session_state.health_logs.append(
+            {
+                "date": datetime.now().strftime("%Y-%m-%d"),
+                "sleep_hours": sleep_hours,
+                "energy_level": energy_level,
+                "stress_level": stress_level,
+            }
+        )
+
         with st.spinner("Coordinating Health, Finance, Study & Lead Coordinator agents..."):
             ctx = _build_user_context(problem)
+            ctx.update(
+                {
+                    "sleep_hours": sleep_hours,
+                    "stress_level": stress_level,
+                    "energy_level": energy_level,
+                    "exercise_frequency": exercise_freq,
+                    "monthly_budget": monthly_budget,
+                    "current_expenses": current_expenses,
+                    "days_until_exam": max(1, (exam_date - datetime.now().date()).days),
+                    "current_study_hours": study_hours,
+                    "study_goals": f"{focus_goal} | " + ctx.get("study_goals", ""),
+                }
+            )
             crew = LifeOpsCrew(ctx)
             st.session_state.analysis_results = crew.run()
 
     results = st.session_state.analysis_results
     if not results:
-        st.info("Click **Run 4-Agent LifeOps Analysis** above to generate a personalized multi-agent plan.")
+        st.info("Adjust your Health, Finance & Study inputs above and click **Run 4-Agent LifeOps Analysis** to generate your personalized report.")
         return
 
     report = results.get("validation_report", {})
     engine = results.get("engine_mode", "deterministic-fallback")
-    st.success(f"✅ Analysis Ready • Engine: `{engine}` • Quality Score: **{report.get('overall_score', 85)}/100**")
+    st.success(
+        f"✅ Analysis Ready • Engine: `{engine}` • Quality Score: **{report.get('overall_score', 85)}/100** "
+        f"• Health: {report.get('health_approved', '✅')} | Finance: {report.get('finance_approved', '✅')} | Study: {report.get('study_approved', '✅')}"
+    )
 
     st.markdown(
         create_insight_card(
@@ -627,7 +750,7 @@ def finance_hub_page() -> None:
     """Finance & Recurring Bills Hub."""
     st.title("💳 Finance & Bills Hub")
 
-    with st.expander("⚙️ Update Monthly Budget & Spend Snapshot", expanded=True):
+    with st.expander("⚙️ Update Monthly Budget & Log Expense", expanded=True):
         b1, b2 = st.columns(2)
         new_budget = b1.number_input("Monthly Budget (₹)", min_value=1000.0, value=float(st.session_state.monthly_budget), step=500.0)
         new_exp = b2.number_input("Current Expenses (₹)", min_value=0.0, value=float(st.session_state.current_expenses), step=500.0)
@@ -635,6 +758,16 @@ def finance_hub_page() -> None:
             st.session_state.monthly_budget = new_budget
             st.session_state.current_expenses = new_exp
             st.success("Financial snapshot updated!")
+
+        with st.form("add_expense_form"):
+            ec1, ec2, ec3 = st.columns([2, 1.5, 1])
+            exp_cat = ec1.selectbox("Add Expense Category", ["Food & Dining", "Housing & Utilities", "Learning & Cloud", "Transport", "Health", "Other"])
+            exp_amt = ec2.number_input("Amount (₹)", min_value=10.0, value=250.0, step=50.0)
+            if ec3.form_submit_button("Add Expense ➕", use_container_width=True):
+                st.session_state.demo_transactions.append({"category": exp_cat, "amount": float(exp_amt), "type": "expense"})
+                st.session_state.current_expenses += float(exp_amt)
+                st.success(f"Added ₹{exp_amt:,.0f} under {exp_cat}!")
+                st.rerun()
 
     fig_exp, fig_budget = create_finance_chart(st.session_state.demo_transactions, st.session_state.demo_budgets)
     c1, c2 = st.columns(2)
@@ -778,6 +911,8 @@ def profile_page() -> None:
 
     user = st.session_state.user
     db_health = db.check_database_health()
+    stats = db.get_user_statistics(user["id"])
+    streak = db.get_consistency_streak(user["id"])
     st.markdown(
         f"""
         <div class="lifeops-card">
@@ -785,6 +920,8 @@ def profile_page() -> None:
             <p class="lifeops-card-desc">
                 <strong>Email:</strong> {user['email']}<br>
                 <strong>Verification:</strong> ✅ Email OTP Verified<br>
+                <strong>Consistency Streak:</strong> 🔥 {streak} days ({stats.get('completed_actions', 0)}/{stats.get('total_actions', 0)} actions completed)<br>
+                <strong>Saved Records:</strong> {stats.get('medicines_count', 0)} Medicines • {stats.get('bills_count', 0)} Bills • {stats.get('notes_count', 0)} Notes<br>
                 <strong>Database Status:</strong> {db_health.get('status', 'healthy')} ({len(db_health.get('tables', []))} tables active)
             </p>
         </div>

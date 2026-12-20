@@ -269,26 +269,55 @@ def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> 
     # 1. HTTPS Webhook / Google Apps Script (bypasses Streamlit Cloud SMTP port blocks)
     webhook_url = _get_secret_or_env("OTP_WEBHOOK_URL")
     if webhook_url:
+        payload_dict = {
+            "to": recipient_email,
+            "subject": subject,
+            "html": html_body,
+            "text": text_body,
+            "otp": otp_code,
+            "name": display_name,
+        }
         try:
-            payload = json.dumps(
-                {
-                    "to": recipient_email,
-                    "subject": subject,
-                    "html": html_body,
-                    "text": text_body,
-                    "otp": otp_code,
-                    "name": display_name,
-                }
-            ).encode("utf-8")
+            import requests as _requests
+
+            resp = _requests.post(
+                webhook_url,
+                json=payload_dict,
+                headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"},
+                timeout=20,
+                allow_redirects=True,
+            )
+            if 200 <= resp.status_code < 300:
+                return True, f"Verification code sent to {recipient_email}."
+            if resp.status_code in (401, 403):
+                return (
+                    False,
+                    "OTP Webhook returned 403 Forbidden. In Google Apps Script: Deploy -> Manage deployments -> Edit -> set 'Who has access' to 'Anyone' and redeploy.",
+                )
+            return False, f"OTP Webhook HTTP {resp.status_code}: {resp.text[:180]}"
+        except ImportError:
+            pass
+        except Exception as exc:
+            return False, f"OTP Webhook error: {exc}"
+
+        try:
+            payload = json.dumps(payload_dict).encode("utf-8")
             req = urllib.request.Request(
                 webhook_url,
                 data=payload,
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=20) as resp:
                 if 200 <= resp.status < 300:
                     return True, f"Verification code sent to {recipient_email}."
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                return (
+                    False,
+                    "OTP Webhook returned 403 Forbidden. In Google Apps Script: Deploy -> Manage deployments -> Edit -> set 'Who has access' to 'Anyone' and redeploy.",
+                )
+            return False, f"OTP Webhook error: HTTP Error {exc.code}: {exc.reason}"
         except Exception as exc:
             return False, f"OTP Webhook error: {exc}"
 

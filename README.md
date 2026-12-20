@@ -22,7 +22,7 @@ Personal productivity tools are usually fragmented—one app for health logs, an
 
 - **Dashboard-First Experience:** Visitors immediately explore live interactive KPIs, wellness/finance/study charts, and the AI Command Center without hitting a login wall.
 - **Real Email OTP Authentication:** Secure Gmail SMTP SSL verification for new account activation and a 3-step OTP Forgot-Password recovery flow.
-- **Resilient Multi-Model AI Engine:** Powered by Gemini `2.5 Flash` with automatic `1.5 Flash` fallback and deterministic telemetry-grounded synthesis so analysis never fails.
+- **Resilient Multi-Model AI Engine:** Powered by Gemini with automatic fallback and deterministic telemetry-grounded synthesis so analysis never fails.
 - **Adaptive Light & Dark Mode:** Clean glassmorphic cards and transparent Plotly visualizations engineered to stay crisp in both Light and Dark themes.
 
 ---
@@ -61,7 +61,7 @@ flowchart LR
 ## 🛠️ Technology Stack
 
 - **Frontend & Visualization:** Streamlit, Custom Adaptive CSS (Light & Dark), Plotly Express & Graph Objects
-- **AI Orchestration:** LangChain Google GenAI (`gemini-2.5-flash` / `gemini-1.5-flash` + deterministic fallback)
+- **AI Orchestration:** LangChain Google GenAI + deterministic fallback
 - **Authentication & Security:** SHA-256 Password Hashing, 6-Digit Email OTP (Gmail SMTP SSL), `st.secrets` & Environment Isolation
 - **Persistence:** Multi-table SQLite Vault (`users`, `action_items`, `medicines`, `bills`, `study_sessions`, `smart_notes`)
 

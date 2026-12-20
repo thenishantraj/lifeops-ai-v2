@@ -31,9 +31,15 @@ class LifeOpsDatabase:
                 joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 last_login TIMESTAMP,
                 subscription_tier TEXT DEFAULT 'free',
-                settings TEXT DEFAULT '{}'
+                settings TEXT DEFAULT '{}',
+                is_verified INTEGER DEFAULT 1
             )
         ''')
+        # Ensure is_verified column exists on migrated users table
+        cursor.execute("PRAGMA table_info(users)")
+        user_cols = [col[1] for col in cursor.fetchall()]
+        if 'is_verified' not in user_cols:
+            cursor.execute("ALTER TABLE users ADD COLUMN is_verified INTEGER DEFAULT 1")
         
         # Action items/todo list - NOW WITH USER_ID
         cursor.execute('''
@@ -148,55 +154,146 @@ class LifeOpsDatabase:
         """Hash password for secure storage"""
         return hashlib.sha256(password.encode()).hexdigest()
     
-    def create_user(self, email: str, password: str, name: str = "") -> Optional[int]:
-        """Create a new user account"""
+    def email_exists(self, email: str) -> bool:
+        """Return True if an account (verified or unverified) exists for email."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute("SELECT id FROM users WHERE email = ?", (email.lower().strip(),))
+            row = cursor.fetchone()
+            conn.close()
+            return row is not None
+        except Exception:
+            return False
+
+    def is_email_verified(self, email: str) -> bool:
+        """Return True if email belongs to a verified user."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute("SELECT is_verified FROM users WHERE email = ?", (email.lower().strip(),))
+            row = cursor.fetchone()
+            conn.close()
+            return bool(row and row[0] == 1)
+        except Exception:
+            return False
+
+    def create_user_unverified(self, email: str, password: str, name: str = "") -> Optional[int]:
+        """Insert or update an unverified user pending Email OTP verification."""
         try:
             conn = sqlite3.connect(self.db_path)
             cursor = conn.cursor()
             password_hash = self.hash_password(password)
-            
+            email_clean = email.lower().strip()
             cursor.execute('''
-                INSERT INTO users (email, password_hash, name)
-                VALUES (?, ?, ?)
-            ''', (email, password_hash, name))
-            
+                INSERT INTO users (email, password_hash, name, is_verified)
+                VALUES (?, ?, ?, 0)
+                ON CONFLICT(email) DO UPDATE SET
+                    password_hash = excluded.password_hash,
+                    name = excluded.name,
+                    is_verified = 0
+                WHERE users.is_verified = 0
+            ''', (email_clean, password_hash, name))
+            conn.commit()
+            cursor.execute("SELECT id FROM users WHERE email = ?", (email_clean,))
+            row = cursor.fetchone()
+            conn.close()
+            return row[0] if row else None
+        except Exception as e:
+            print(f"Error creating unverified user: {e}")
+            return None
+
+    def verify_user_email(self, email: str) -> bool:
+        """Mark user account as verified after OTP confirmation."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute("UPDATE users SET is_verified = 1 WHERE email = ?", (email.lower().strip(),))
+            changed = cursor.rowcount > 0
+            conn.commit()
+            conn.close()
+            return changed
+        except Exception as e:
+            print(f"Error verifying email: {e}")
+            return False
+
+    def delete_unverified_user(self, email: str) -> None:
+        """Clean up expired/abandoned unverified user registration."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM users WHERE email = ? AND is_verified = 0", (email.lower().strip(),))
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
+
+    def reset_password_by_email(self, email: str, new_password: str) -> bool:
+        """Reset password for a verified user after Forgot-Password OTP verification."""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE users SET password_hash = ? WHERE email = ? AND is_verified = 1",
+                (self.hash_password(new_password), email.lower().strip()),
+            )
+            changed = cursor.rowcount > 0
+            conn.commit()
+            conn.close()
+            return changed
+        except Exception as e:
+            print(f"Error resetting password: {e}")
+            return False
+
+    def create_user(self, email: str, password: str, name: str = "") -> Optional[int]:
+        """Create a new verified user account"""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            cursor = conn.cursor()
+            password_hash = self.hash_password(password)
+            email_clean = email.lower().strip()
+
+            cursor.execute('''
+                INSERT INTO users (email, password_hash, name, is_verified)
+                VALUES (?, ?, ?, 1)
+            ''', (email_clean, password_hash, name))
+
             user_id = cursor.lastrowid
             conn.commit()
             conn.close()
             return user_id
         except sqlite3.IntegrityError:
-            # Email already exists
             return None
         except Exception as e:
             print(f"Error creating user: {e}")
             return None
-    
+
     def authenticate_user(self, email: str, password: str) -> Optional[Dict]:
-        """Authenticate user and return user data"""
+        """Authenticate verified user and return user data"""
         try:
             conn = sqlite3.connect(self.db_path)
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            
+
             password_hash = self.hash_password(password)
-            
+            email_clean = email.lower().strip()
+
             cursor.execute('''
-                SELECT id, email, name, joined_at, subscription_tier, settings
+                SELECT id, email, name, joined_at, subscription_tier, settings, is_verified
                 FROM users 
-                WHERE email = ? AND password_hash = ?
-            ''', (email, password_hash))
-            
+                WHERE email = ? AND password_hash = ? AND COALESCE(is_verified, 1) = 1
+            ''', (email_clean, password_hash))
+
             user = cursor.fetchone()
-            
+
             if user:
-                # Update last login
                 cursor.execute('''
                     UPDATE users 
                     SET last_login = CURRENT_TIMESTAMP 
                     WHERE id = ?
                 ''', (user['id'],))
                 conn.commit()
-            
+
             conn.close()
             return dict(user) if user else None
         except Exception as e:

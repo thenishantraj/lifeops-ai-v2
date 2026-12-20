@@ -1,415 +1,78 @@
-#  LifeOps AI v2.0
-
 <div align="center">
 
-![LifeOps Banner](https://img.shields.io/badge/LifeOps-AI%20v2.0-blueviolet)
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.28%2B-red)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=28&pause=1000&color=6366F1&center=true&vCenter=true&width=760&lines=LifeOps+AI+v2.0+%E2%80%94+Autonomous+Personal+Operations;Multi-Agent+Health,+Finance+%26+Study+Intelligence;Real+Email+OTP+Auth+%2B+Adaptive+Command+Center" alt="LifeOps AI v2.0 Typing Banner" />
 
-**AI-Powered Life Optimization Command Center**
+# 🤖 LifeOps AI v2.0
 
-*A cyberpunk-inspired personal productivity suite with multi-agent intelligence*
+**An Autonomous Multi-Agent Personal Operations Ecosystem unifying Health, Finance, Study Strategy, and Cross-Domain Life Coordination into one adaptive Command Center.**
 
-[![Demo Video](https://img.shields.io/badge/Watch-Demo-red)](https://youtu.be/demo)
-[![Live Demo](https://img.shields.io/badge/Try-Live%20Demo-success)](https://lifeops.streamlit.app)
-[![Report Bug](https://img.shields.io/badge/Report-Bug-critical)](https://github.com/yourusername/lifeops-ai/issues)
-[![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/yourusername/lifeops-ai/issues)
+[![Live App](https://img.shields.io/badge/Live%20App-LifeOps%20AI%20v2.0-10B981?style=for-the-badge&logo=streamlit&logoColor=white)](https://lifeops-ai-v2.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Adaptive%20UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Gemini AI](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-Persistent%20Vault-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
 </div>
 
 ---
 
-##  Table of Contents
-- [ Introduction](#-introduction)
-- [ Key Features](#-key-features)
-- [ System Architecture](#️-system-architecture)
-- [ Installation Guide](#️-installation-guide)
-- [🚀 Quick Start](#-quick-start)
-- [🎯 How It Works](#-how-it-works)
-- [🤖 AI Agents Breakdown](#-ai-agents-breakdown)
-- [📊 Dashboard Features](#-dashboard-features)
-- [🔧 Configuration](#-configuration)
-- [📈 Use Cases](#-use-cases)
-- [🔄 API Integration](#-api-integration)
-- [📁 Project Structure](#-project-structure)
-- [🧪 Testing](#-testing)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
-- [🙏 Acknowledgments](#-acknowledgments)
-- [📞 Contact](#-contact)
+## 🌟 Vision & Highlights
+
+Personal productivity tools are usually fragmented—one app for health logs, another for budgets, another for study sprints, and none of them talk to each other. **LifeOps AI v2.0** solves this by combining **four collaborating AI specialist agents** with a **Dashboard-First Command Center**, **Email OTP Security**, and **theme-adaptive Light & Dark analytics**.
+
+- **Dashboard-First Experience:** Visitors immediately explore live interactive KPIs, wellness/finance/study charts, and the AI Command Center without hitting a login wall.
+- **Real Email OTP Authentication:** Secure Gmail SMTP SSL verification for new account activation and a 3-step OTP Forgot-Password recovery flow.
+- **Resilient Multi-Model AI Engine:** Powered by Gemini `2.5 Flash` with automatic `1.5 Flash` fallback and deterministic telemetry-grounded synthesis so analysis never fails.
+- **Adaptive Light & Dark Mode:** Clean glassmorphic cards and transparent Plotly visualizations engineered to stay crisp in both Light and Dark themes.
 
 ---
 
-##  Introduction
+## 🧩 Core Modules & Multi-Agent Architecture
 
-**LifeOps AI v2.0** is an advanced, AI-powered personal productivity and life optimization platform that transforms how individuals manage their health, finances, studies, and daily routines. Built with a cyberpunk aesthetic and powered by cutting-edge AI agents, LifeOps serves as your personal command center for holistic life management.
-
-###  The Problem
-Modern life is complex. We juggle multiple domains:
-- **Health & Wellness** (sleep, exercise, nutrition, stress)
-- **Finances** (budgeting, bills, savings, investments)
-- **Education & Career** (studying, skill development, projects)
-- **Personal Goals** (habits, routines, self-improvement)
-
-Managing these domains separately leads to inefficiencies, stress, and missed opportunities for synergy. LifeOps solves this by integrating everything into one intelligent system.
-
-### 💡 The Solution
-LifeOps AI uses a multi-agent system where specialized AI agents analyze each life domain, then coordinate to create optimized, holistic plans. Think of it as having a personal team of experts (health coach, financial advisor, study mentor, and life coordinator) working together 24/7 for you.
+| Module / Agent | Role in Ecosystem | Key Capabilities |
+| :--- | :--- | :--- |
+| ❤️ **Health Specialist & Vault** | Biometric & Habit Intelligence | Sleep, energy, and stress trend analytics + persistent medicine & dosage tracking |
+| 💳 **Finance Advisor & Hub** | Cashflow & Risk Management | 50/30/20 allocation diagnostics, category expense breakdown, and recurring bill tracking |
+| 📚 **Study Strategist & Center** | Deep Work & Milestone Planning | Pomodoro sprint blocks, active recall tactics, weekly focus hours, and goal progress bars |
+| 🧠 **Lead LifeOps Coordinator** | Cross-Domain Synthesis | Resolves conflicts across sleep, budget, and study load into one daily operating plan + Markdown/JSON export |
+| ✅ **Productivity & Smart Notes** | Execution Layer | Action-item streak tracking and tagged revision notes persisted per verified user |
 
 ---
 
-## ✨ Key Features
+## 🔄 Functional Workflow
 
-### 🧠 **Intelligent Multi-Agent System**
-- **Health Command Agent**: Optimizes sleep, exercise, nutrition, and stress management
-- **Finance Control Agent**: Manages budgets, tracks expenses, suggests savings strategies
-- **Study Orchestrator Agent**: Creates optimized learning schedules using spaced repetition
-- **Life Commander Agent**: Coordinates all domains with Gemini Validation Protocol
-- **Reflection Agent**: Weekly progress analysis and strategy adjustment
-
-### 📊 **Comprehensive Dashboard**
-- Real-time metrics and progress tracking
-- Interactive task management with priority levels
-- Visual progress charts and analytics
-- Medicine vault and bill tracker
-- Smart notepad with categorization
-- Pomodoro timer with focus modes
-
-### 🔄 **Automated Life Optimization**
-- Cross-domain synergy detection
-- Conflict resolution between competing priorities
-- Predictive scheduling and resource allocation
-- Automated task generation from AI recommendations
-- Progress streak tracking and consistency monitoring
-
-### 🎨 **Cyberpunk UI/UX**
-- Dark/light theme toggle
-- Glassmorphism effects with neon accents
-- Real-time status indicators
-- Animated progress bars and timers
-- Responsive design for all devices
-
-### 📱 **Smart Integrations**
-- Google Calendar sync (simulated)
-- Medicine reminder system
-- Bill payment tracking
-- Progress data export (JSON/CSV)
-- API key management for AI services
-
----
-
-## 🏗️ System Architecture
 ```mermaid
-graph TD
-    subgraph UI [Frontend Layer]
-        A[Streamlit Frontend]
-    end
-
-    subgraph Logic [AI & Orchestration Layer]
-        B[CrewAI Framework]
-        C[lifeopsAI Backend]
-        A <--> B
-        B <--> C
-    end
-
-    subgraph Agents [Multi-Agent Orchestration]
-        B --> H[Health Agent]
-        B --> F[Finance Agent]
-        B --> S[Study Agent]
-        B --> CO[Coord. Agent]
-    end
-
-    subgraph Data [Processing & Storage Layer]
-        H & F & S & CO --> D[Data Processing Layer]
-        D --> DB[(SQLite Database)]
-    end
-
-    %% Styling
-    style A fill:#e1f5fe,stroke:#01579b
-    style C fill:#fff9c4,stroke:#fbc02d
-    style DB fill:#e8f5e9,stroke:#2e7d32
-    style Logic fill:#f3e5f5,stroke:#7b1fa2,stroke-dasharray: 5 5
+flowchart LR
+    U[Visitor / Verified User] --> D[Dashboard-First Command Center]
+    D --> Auth[Email OTP Sign-Up / Reset]
+    Auth --> DB[(SQLite Personal Vault)]
+    D --> Modules[Health • Finance • Study • Notes]
+    Modules --> DB
+    DB --> Crew[Multi-Agent LifeOps Crew]
+    Crew --> H[Health Agent]
+    Crew --> F[Finance Agent]
+    Crew --> S[Study Agent]
+    H & F & S --> C[Lead Coordinator & Cross-Domain Insights]
+    C --> Export[Interactive Plan + MD / JSON Report]
 ```
 
-### 🔧 Technology Stack
-- **Frontend**: Streamlit (Python web framework)
-- **AI Framework**: CrewAI (multi-agent orchestration)
-- **LLM**: Google Gemini (via LangChain)
-- **Database**: SQLite (lightweight, file-based)
-- **Visualization**: Plotly (interactive charts)
-- **Styling**: Custom CSS with cyberpunk theme
-- **Utilities**: Pandas, UUID, Datetime, JSON
-
-
-
-## 🛠️ Installation Guide
-
-### Prerequisites
-- Python 3.8 or higher
-- Git (for version control)
-
-### Step 1: Clone the Repository
-```bash
-git clone https://github.com/thenishantraj/lifeops-ai-v2.git
-cd lifeops-ai-v2
-```
-
-### Step 2: Create Virtual Environment (Recommended)
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# Linux/Mac
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### Step 3: Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### Step 4: Configure Environment Variables
-Create a `.env` file in the root directory:
-
-```env
-# Optional: Custom Database Path
-DATABASE_PATH=lifeops_v2.db
-
-# Optional: App Configuration
-APP_TITLE="LifeOps AI v2.0"
-DEBUG_MODE=False
-```
-
-
-### Step 5: Run the Application
-```bash
-streamlit run app.py
-```
-
-The app will open in your default browser at `http://localhost:8501`
-
 ---
 
-## 🚀 Quick Start
+## 🛠️ Technology Stack
 
-1. **First Launch**: After installation, the app will guide you through initial setup
-2. **Agent Configuration**: Set your preferences for each life domain
-3. **Data Input**: Add your current tasks, bills, and health metrics
-4. **AI Optimization**: Let the agents analyze and create your personalized plan
-5. **Daily Use**: Check dashboard for updates, complete tasks, track progress
-
----
-
-## 🎯 How It Works
-
-### 🤖 AI Agents Breakdown
-
-#### 🩺 Health Command Agent
-- **Role**: Personal health coach and wellness strategist
-- **Capabilities**: Sleep optimization, exercise planning, nutrition advice, stress management
-- **Output**: Daily health routines, meal plans, recovery schedules
-
-#### 💰 Finance Control Agent
-- **Role**: Financial advisor and budget optimizer
-- **Capabilities**: Expense tracking, savings strategies, bill management, investment suggestions
-- **Output**: Budget plans, spending alerts, financial goals
-
-#### 📚 Study Orchestrator Agent
-- **Role**: Learning specialist and knowledge manager
-- **Capabilities**: Spaced repetition scheduling, focus sessions, progress tracking
-- **Output**: Study schedules, revision plans, skill development roadmaps
-
-#### 🎯 Life Commander Agent
-- **Role**: Chief coordinator and conflict resolver
-- **Capabilities**: Cross-domain optimization, priority balancing, resource allocation
-- **Output**: Integrated daily/weekly plans, synergy reports, conflict resolutions
-
-#### 🔍 Reflection Agent
-- **Role**: Performance analyst and strategy optimizer
-- **Capabilities**: Progress analysis, pattern recognition, strategy adjustment
-- **Output**: Weekly reports, improvement suggestions, success metrics
+- **Frontend & Visualization:** Streamlit, Custom Adaptive CSS (Light & Dark), Plotly Express & Graph Objects
+- **AI Orchestration:** LangChain Google GenAI (`gemini-2.5-flash` / `gemini-1.5-flash` + deterministic fallback)
+- **Authentication & Security:** SHA-256 Password Hashing, 6-Digit Email OTP (Gmail SMTP SSL), `st.secrets` & Environment Isolation
+- **Persistence:** Multi-table SQLite Vault (`users`, `action_items`, `medicines`, `bills`, `study_sessions`, `smart_notes`)
 
 ---
-
-##  Dashboard Features
-
-###  Main Command Center
-- Real-time agent status indicators
-- Priority task overview
-- Progress scorecards
-- Quick action buttons
-
-###  Analytics Hub
-- Interactive progress charts
-- Consistency heatmaps
-- Domain-specific metrics
-- Trend analysis
-
-###  Task Management
-- Priority-based task lists
-- Drag-and-drop organization
-- AI-suggested tasks
-- Completion tracking
-
-###  Health & Wellness
-- Medicine tracker with reminders
-- Sleep cycle monitoring
-- Exercise log
-- Nutrition diary
-
-###  Finance Panel
-- Bill payment calendar
-- Expense categorization
-- Savings progress
-- Budget alerts
-
----
-
-##  Configuration
-
-### Environment Variables
-| Variable | Description | Default |
-|----------|-------------|---------|
-| DATABASE_PATH | SQLite database path | lifeops_v2.db |
-| APP_TITLE | Application title | "LifeOps AI v2.0" |
-| DEBUG_MODE | Enable debug features | False |
-
-### Agent Settings
-Configure each agent's behavior through the web interface:
-- Response creativity level (0.0-1.0)
-- Analysis depth (shallow/deep)
-- Update frequency (hourly/daily/weekly)
-- Notification preferences
-
----
-
-## 📈 Use Cases
-
-### 👨‍💻 For Professionals
-- Work-life balance optimization
-- Skill development tracking
-- Meeting and deadline management
-- Stress reduction strategies
-
-### 🎓 For Students
-- Exam preparation scheduling
-- Study habit formation
-- Project timeline management
-- Learning progress tracking
-
-### 🏃‍♂️ For Health Enthusiasts
-- Fitness routine optimization
-- Nutrition planning
-- Recovery tracking
-- Wellness goal setting
-
-### 💼 For Entrepreneurs
-- Time management across projects
-- Financial planning and tracking
-- Business skill development
-- Workload balancing
-
----
-
-## 🔄 API Integration
-
-### Available Endpoints
-```python
-# Example API calls (simulated in-app)
-GET /api/tasks          # Retrieve all tasks
-POST /api/tasks         # Create new task
-PUT /api/tasks/{id}     # Update task
-DELETE /api/tasks/{id}  # Delete task
-
-GET /api/health         # Health metrics
-GET /api/finance        # Financial data
-GET /api/progress       # Overall progress
-```
-
-### External Integrations
-- Google Calendar (simulated)
-- Email notifications
-- CSV/JSON data export
-- Webhook support for custom triggers
-
-
-## 🧪 Testing
-
-Run the test suite:
-
-```bash
-# Run all tests
-pytest tests/
-
-# Run specific test file
-pytest tests/test_agents.py
-
-# Run with coverage report
-pytest --cov=agents tests/
-```
-
-Test categories:
-- Agent functionality
-- Database operations
-- UI components
-- Integration scenarios
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### Development Guidelines
-- Follow PEP 8 style guide
-- Write meaningful commit messages
-- Add tests for new features
-- Update documentation accordingly
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
-
-- CrewAI Team for the amazing multi-agent framework
-- Streamlit for the fantastic web app framework
-- Open Source Community for inspiration and tools
-
----
-
----
-
-## 📞 Contact
-
-- **Project Maintainer**: Nishant Raj
-- **Email**: nishantraj6581@gmail.com
-- **GitHub Profile**: [@thenishantraj](https://github.com/thenishantraj)
-- **Project Link**: [LifeOps AI v2 Repo](https://github.com/thenishantraj/lifeops-ai-v2)
-- **Issues**: [Report a Bug](https://github.com/thenishantraj/lifeops-ai-v2/issues)
 
 <div align="center">
-  
-Made with ❤️ and 🤖 by **Nishant Raj**
 
-*"Optimize Your Life, Amplify Your Potential"*
+### 👨‍💻 Developed By **Nishant Raj**
 
-[![GitHub stars](https://img.shields.io/github/stars/thenishantraj/lifeops-ai-v2?style=social)](https://github.com/thenishantraj/lifeops-ai-v2/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/thenishantraj/lifeops-ai-v2?style=social)](https://github.com/thenishantraj/lifeops-ai-v2/network/members)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Nishant%20Raj-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/thenishantraj)
+[![GitHub](https://img.shields.io/badge/GitHub-thenishantraj-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/thenishantraj)
+[![Email](https://img.shields.io/badge/Email-nishantraj6581%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:nishantraj6581@gmail.com)
 
 </div>
-```

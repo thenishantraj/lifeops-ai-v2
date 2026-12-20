@@ -1,524 +1,503 @@
-"""
-LifeOps AI v2 - Enhanced Utility Functions with Professional UI Styles
-"""
 import os
 import json
-from datetime import datetime, timedelta
-from typing import Dict, Any, List
-import plotly.graph_objects as go
-import plotly.express as px
-import pandas as pd
+import random
 import re
+import smtplib
+import ssl
+from datetime import datetime, timedelta
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from typing import Any, Dict, List, Optional, Tuple
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+from dotenv import load_dotenv
+
 
 def get_professional_styles() -> str:
-    """Return professional CSS styles for the Unstop-like UI"""
+    """Return adaptive Light/Dark-mode-safe CSS styles for LifeOps AI v2.0."""
     return """
     <style>
-        /* Base Styles */
-        .main {
-            background: #f0f2f5 !important;
-            color: #333;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
-        
-        /* Auth Pages */
-        .auth-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        
-        .auth-card {
-            background: white;
-            border-radius: 16px;
-            padding: 40px;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        }
-        
-        .auth-title {
-            color: #2c3e50;
-            font-size: 32px;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        
-        .auth-subtitle {
-            color: #7f8c8d;
-            text-align: center;
-            margin-bottom: 32px;
-            font-size: 16px;
-        }
-        
-        .auth-footer {
-            text-align: center;
-            margin-top: 32px;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 14px;
-        }
-        
-        /* Dashboard Styles */
-        .dashboard-title {
-            color: #2c3e50;
-            font-size: 32px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        
-        .dashboard-subtitle {
-            color: #7f8c8d;
-            font-size: 16px;
-            margin-bottom: 32px;
-        }
-        
-        .page-title {
-            color: #2c3e50;
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        
-        .page-subtitle {
-            color: #7f8c8d;
-            font-size: 16px;
-            margin-bottom: 32px;
-        }
-        
-        /* Cards */
-        .metric-card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
-            text-align: center;
-            border: 1px solid #e0e0e0;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        
-        .metric-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-        }
-        
-        .metric-icon {
-            font-size: 24px;
-            margin-bottom: 12px;
-        }
-        
-        .metric-value {
-            font-size: 32px;
-            font-weight: 700;
-            color: #2c3e50;
-            margin-bottom: 4px;
-        }
-        
-        .metric-label {
-            font-size: 14px;
-            color: #7f8c8d;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 16px;
-        }
-        
-        /* List Items */
-        .list-item {
-            background: white;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 8px;
-            border-left: 4px solid #3498db;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-        
-        .list-item:hover {
-            background: #f8f9fa;
-        }
-        
-        /* Sidebar */
-        .sidebar-header {
-            padding: 24px 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
-            margin-bottom: 24px;
-            color: white;
-        }
-        
-        .sidebar-header h2 {
-            color: white;
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        
-        .user-greeting {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        
-        .user-email {
-            font-size: 12px;
-            opacity: 0.9;
-        }
-        
-        /* Timer */
-        .timer-container {
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            margin: 20px 0;
-        }
-        
-        .timer-phase {
-            display: inline-block;
-            padding: 8px 24px;
-            border-radius: 50px;
-            color: white;
-            font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-        
-        .timer-display-large {
-            font-size: 64px;
-            font-weight: 700;
-            font-family: 'Courier New', monospace;
-            color: #2c3e50;
-            margin-bottom: 16px;
-        }
-        
-        .timer-subject {
-            font-size: 16px;
-            color: #7f8c8d;
-        }
-        
-        /* Profile */
-        .profile-card {
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-        
-        .profile-avatar {
-            font-size: 64px;
-            margin-bottom: 16px;
-        }
-        
-        .profile-stats {
-            margin-top: 24px;
-            border-top: 1px solid #e0e0e0;
-            padding-top: 16px;
-        }
-        
-        .stat-item {
-            margin-bottom: 8px;
-        }
-        
-        .stat-value {
-            font-weight: 600;
-            color: #2c3e50;
-        }
-        
-        .stat-label {
-            font-size: 14px;
-            color: #7f8c8d;
-        }
-        
-        /* Tips and Items */
-        .tip-item {
-            background: white;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 8px;
-            border-left: 4px solid #2ecc71;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-        
-        .session-item {
-            background: white;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 8px;
-            border: 1px solid #e0e0e0;
-        }
-        
-        /* Date Display */
-        .date-display {
-            background: white;
-            border-radius: 8px;
-            padding: 12px 16px;
-            text-align: center;
-            font-weight: 600;
-            color: #2c3e50;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-        
-        /* Form Elements */
-        .stTextInput > div > div > input,
-        .stTextArea > div > div > textarea,
-        .stSelectbox > div > div > select,
-        .stNumberInput > div > div > input {
-            background: white !important;
-            border: 1px solid #ddd !important;
-            color: #333 !important;
-            border-radius: 8px !important;
-            font-size: 14px !important;
-        }
-        
-        .stTextInput > div > div > input:focus,
-        .stTextArea > div > div > textarea:focus {
-            border-color: #3498db !important;
-            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2) !important;
-        }
-        
-        /* Buttons */
-        .stButton > button {
-            border-radius: 8px !important;
-            font-weight: 600 !important;
-            transition: all 0.2s ease !important;
-        }
-        
-        .stButton > button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-        }
-        
-        /* Tabs */
-        .stTabs [data-baseweb="tab-list"] {
-            background: white !important;
-            border-radius: 8px;
-            padding: 4px;
-        }
-        
-        .stTabs [data-baseweb="tab"] {
-            color: #7f8c8d !important;
-            font-weight: 600;
-            border-radius: 6px;
-            padding: 8px 16px;
-        }
-        
-        .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-            color: white !important;
-        }
-        
-        /* Hide Streamlit Branding */
-        #MainMenu {visibility: hidden;}
-        footer {visibility: hidden;}
-        header {visibility: hidden;}
-        
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 4px;
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: #bdc3c7;
-            border-radius: 4px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: #95a5a6;
-        }
+    /* Keep Streamlit header visible for sidebar toggle & Light/Dark theme switcher */
+    header[data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    /* Smooth container spacing */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 1220px;
+    }
+
+    /* Hero Banner */
+    .lifeops-hero {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.16) 0%, rgba(16, 185, 129, 0.14) 55%, rgba(14, 165, 233, 0.14) 100%);
+        border: 1px solid rgba(99, 102, 241, 0.28);
+        border-radius: 18px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        backdrop-filter: blur(10px);
+    }
+
+    .lifeops-hero-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        background: rgba(99, 102, 241, 0.18);
+        border: 1px solid rgba(99, 102, 241, 0.35);
+        color: #818cf8;
+        margin-bottom: 10px;
+    }
+
+    .lifeops-hero h1 {
+        margin: 0 0 8px 0;
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .lifeops-hero p {
+        margin: 0;
+        font-size: 1rem;
+        opacity: 0.88;
+        line-height: 1.55;
+    }
+
+    /* Adaptive Glassmorphic Cards */
+    .lifeops-card {
+        background: var(--secondary-background-color, rgba(128, 128, 128, 0.08));
+        border: 1px solid rgba(128, 128, 128, 0.22);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lifeops-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(99, 102, 241, 0.55);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .lifeops-card-title {
+        font-size: 1.08rem;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+    }
+
+    .lifeops-card-desc {
+        font-size: 0.9rem;
+        opacity: 0.82;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* Domain Accent Cards */
+    .agent-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .pill-health { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-finance { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-study { background: rgba(59, 130, 246, 0.16); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .pill-coord { background: rgba(139, 92, 246, 0.16); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.35); }
+
+    /* Stat Metric Box */
+    .metric-box {
+        background: var(--secondary-background-color, rgba(128, 128, 128, 0.08));
+        border: 1px solid rgba(128, 128, 128, 0.22);
+        border-radius: 12px;
+        padding: 16px 18px;
+        text-align: left;
+    }
+    .metric-label {
+        font-size: 0.82rem;
+        opacity: 0.75;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .metric-value {
+        font-size: 1.65rem;
+        font-weight: 800;
+        margin: 4px 0 2px 0;
+    }
+    .metric-delta {
+        font-size: 0.8rem;
+        opacity: 0.85;
+    }
+
+    /* Professional Buttons */
+    .stButton > button {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    /* Auth Card */
+    .auth-panel {
+        background: var(--secondary-background-color, rgba(128, 128, 128, 0.08));
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 16px;
+        padding: 24px;
+        margin-top: 8px;
+    }
+
+    /* Subtle Footer */
+    .lifeops-footer {
+        margin-top: 36px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(128, 128, 128, 0.22);
+        text-align: center;
+        font-size: 0.85rem;
+        opacity: 0.78;
+    }
     </style>
     """
 
-# The rest of your existing utility functions remain the same...
-# [Keep all your existing functions: load_env, format_date, calculate_days_until, 
-# create_health_chart, create_finance_chart, create_study_schedule,
-# create_insight_card, parse_agent_output, extract_action_items, create_weekly_summary]
 
-def load_env():
-    """Load environment variables"""
-    from dotenv import load_dotenv
+def load_env() -> Optional[str]:
+    """Load environment variables from .env and return Google API key if available."""
     load_dotenv()
-    
-    api_key = os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        raise ValueError("GOOGLE_API_KEY not found in environment variables")
-    return api_key
+    return get_google_api_key()
+
+
+def get_google_api_key() -> Optional[str]:
+    """Read GOOGLE_API_KEY safely from Streamlit secrets first, then environment variables."""
+    try:
+        if hasattr(st, "secrets") and "GOOGLE_API_KEY" in st.secrets:
+            val = str(st.secrets["GOOGLE_API_KEY"]).strip()
+            if val:
+                return val
+    except Exception:
+        pass
+
+    val = os.getenv("GOOGLE_API_KEY", "").strip()
+    return val if val else None
+
+
+def _get_smtp_credentials() -> Tuple[Optional[str], Optional[str]]:
+    """Read Gmail SMTP credentials safely from Streamlit secrets or environment variables."""
+    sender: Optional[str] = None
+    password: Optional[str] = None
+
+    try:
+        if hasattr(st, "secrets"):
+            sender = st.secrets.get("SENDER_EMAIL") or st.secrets.get("EMAIL_USER")
+            password = st.secrets.get("APP_PASSWORD") or st.secrets.get("EMAIL_PASSWORD")
+    except Exception:
+        pass
+
+    sender = sender or os.getenv("SENDER_EMAIL") or os.getenv("EMAIL_USER")
+    password = password or os.getenv("APP_PASSWORD") or os.getenv("EMAIL_PASSWORD")
+
+    if sender:
+        sender = str(sender).strip()
+    if password:
+        password = str(password).strip()
+
+    return (sender or None), (password or None)
+
+
+def generate_otp(length: int = 6) -> str:
+    """Generate a numeric one-time password."""
+    return "".join(str(random.randint(0, 9)) for _ in range(length))
+
+
+def send_otp_email(recipient_email: str, otp_code: str, user_name: str = "") -> Tuple[bool, str]:
+    """
+    Send a 6-digit verification OTP to the user's email via Gmail SMTP SSL (port 465).
+    Credentials are read strictly from st.secrets or environment variables.
+    """
+    sender_email, app_password = _get_smtp_credentials()
+
+    if not sender_email or not app_password:
+        return (
+            False,
+            "Email OTP service is not configured. Set SENDER_EMAIL and APP_PASSWORD in Streamlit Secrets or .env.",
+        )
+
+    display_name = user_name.strip() if user_name and user_name.strip() else "there"
+
+    subject = "Your LifeOps AI v2.0 Verification Code"
+    html_body = f"""
+    <html>
+      <body style="font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6fb; padding: 24px;">
+        <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+          <h2 style="margin-top: 0; color: #4f46e5;">LifeOps AI v2.0 Verification</h2>
+          <p style="color: #334155; font-size: 15px;">Hi {display_name},</p>
+          <p style="color: #334155; font-size: 15px;">Use the verification code below to confirm your LifeOps AI account. This code expires in <strong>10 minutes</strong>.</p>
+          <div style="text-align: center; margin: 24px 0;">
+            <span style="display: inline-block; font-size: 30px; font-weight: 700; letter-spacing: 8px; padding: 14px 28px; background: #eef2ff; color: #4338ca; border-radius: 10px; border: 1px solid #c7d2fe;">
+              {otp_code}
+            </span>
+          </div>
+          <p style="color: #64748b; font-size: 13px;">If you did not request this code, you can safely ignore this email.</p>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+          <p style="color: #94a3b8; font-size: 12px; margin: 0;">LifeOps AI v2.0 • Autonomous Personal Operations</p>
+        </div>
+      </body>
+    </html>
+    """
+    text_body = (
+        f"Hi {display_name},\n\n"
+        f"Your LifeOps AI v2.0 verification code is: {otp_code}\n\n"
+        "This code will expire in 10 minutes.\n"
+        "If you did not request this code, please ignore this email.\n"
+    )
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = f"LifeOps AI <{sender_email}>"
+    msg["To"] = recipient_email
+    msg.attach(MIMEText(text_body, "plain"))
+    msg.attach(MIMEText(html_body, "html"))
+
+    try:
+        context = ssl.create_default_context()
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context, timeout=15) as server:
+            server.login(sender_email, app_password)
+            server.sendmail(sender_email, recipient_email, msg.as_string())
+        return True, f"Verification code sent to {recipient_email}."
+    except smtplib.SMTPAuthenticationError:
+        return (
+            False,
+            "SMTP authentication failed. Verify SENDER_EMAIL and Gmail App Password in Secrets.",
+        )
+    except Exception as exc:
+        return False, f"Failed to send verification email: {exc}"
+
 
 def format_date(date_str: str) -> str:
-    """Format date for display"""
+    """Format date string nicely."""
     try:
-        date = datetime.strptime(date_str, "%Y-%m-%d")
-        return date.strftime("%B %d, %Y")
-    except:
-        return date_str
+        dt = datetime.fromisoformat(str(date_str).replace("Z", "+00:00"))
+        return dt.strftime("%b %d, %Y")
+    except Exception:
+        return str(date_str)
+
 
 def calculate_days_until(target_date: str) -> int:
-    """Calculate days until a target date"""
+    """Calculate days until target date."""
     try:
-        target = datetime.strptime(target_date, "%Y-%m-%d")
-        today = datetime.now()
+        target = datetime.strptime(str(target_date), "%Y-%m-%d").date()
+        today = datetime.now().date()
         return (target - today).days
-    except:
+    except Exception:
         return 0
 
-def create_health_chart(stress_level: int, hours_sleep: int = 7, exercise_minutes: int = 30):
-    """Create a health dashboard chart v2"""
+
+def create_health_chart(health_logs: List[Dict[str, Any]]) -> Optional[go.Figure]:
+    """Create a theme-adaptive Plotly health trends chart."""
+    if not health_logs:
+        return None
+
+    df = pd.DataFrame(health_logs)
+    if "date" not in df.columns:
+        return None
+
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["date"]).sort_values("date")
+    if df.empty:
+        return None
+
     fig = go.Figure()
-    
-    # Stress level gauge
-    fig.add_trace(go.Indicator(
-        mode="gauge+number",
-        value=stress_level,
-        title={'text': "Stress Level"},
-        domain={'row': 0, 'column': 0},
-        gauge={
-            'axis': {'range': [None, 10]},
-            'bar': {'color': "#3498db"},
-            'steps': [
-                {'range': [0, 3], 'color': "#2ecc71"},
-                {'range': [3, 7], 'color': "#f39c12"},
-                {'range': [7, 10], 'color': "#e74c3c"}
-            ]
-        }
-    ))
-    
-    fig.update_layout(
-        grid={'rows': 1, 'columns': 1, 'pattern': "independent"},
-        height=300,
-        paper_bgcolor='rgba(0,0,0,0)',
-        plot_bgcolor='rgba(0,0,0,0)',
-        font={'color': '#2c3e50'}
-    )
-    
-    return fig
 
-def create_finance_chart(budget: float, expenses: float = 0):
-    """Create a finance chart v2"""
-    savings = budget - expenses if budget > expenses else 0
-    labels = ['Budget', 'Expenses', 'Savings']
-    values = [budget, expenses, savings]
-    
-    fig = go.Figure(data=[go.Pie(
-        labels=labels,
-        values=values,
-        hole=.3,
-        marker_colors=['#3498db', '#e74c3c', '#2ecc71']
-    )])
-    
-    fig.update_layout(
-        title="Budget Allocation",
-        height=300,
-        paper_bgcolor='rgba(0,0,0,0)',
-        plot_bgcolor='rgba(0,0,0,0)',
-        font={'color': '#2c3e50'}
-    )
-    
-    return fig
+    if "sleep_hours" in df.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=df["date"],
+                y=df["sleep_hours"],
+                name="Sleep (hrs)",
+                line=dict(color="#10b981", width=3),
+                mode="lines+markers",
+            )
+        )
 
-def create_study_schedule(days_until_exam: int, study_hours_per_day: int):
-    """Create a study schedule timeline v2"""
-    if days_until_exam <= 0:
-        days_until_exam = 7  # Default to one week
-        
-    dates = []
-    hours = []
-    
-    for i in range(days_until_exam):
-        date = datetime.now() + timedelta(days=i)
-        dates.append(date.strftime("%b %d"))
-        
-        # Taper study hours as exam approaches
-        if i < days_until_exam - 3:
-            hours.append(study_hours_per_day)
-        elif i == days_until_exam - 1:
-            hours.append(2)  # Light review on last day
-        else:
-            hours.append(study_hours_per_day * 0.7)
-    
-    fig = go.Figure(data=[go.Bar(
-        x=dates,
-        y=hours,
-        marker_color='#3498db',
-        text=hours,
-        textposition='auto'
-    )])
-    
+    if "energy_level" in df.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=df["date"],
+                y=df["energy_level"],
+                name="Energy (1-10)",
+                line=dict(color="#f59e0b", width=3),
+                mode="lines+markers",
+            )
+        )
+
+    if "stress_level" in df.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=df["date"],
+                y=df["stress_level"],
+                name="Stress (1-10)",
+                line=dict(color="#ef4444", width=3, dash="dot"),
+                mode="lines+markers",
+            )
+        )
+
     fig.update_layout(
-        title="Recommended Study Schedule",
+        title="Health & Wellness Trends",
         xaxis_title="Date",
-        yaxis_title="Study Hours",
-        height=300,
-        paper_bgcolor='rgba(0,0,0,0)',
-        plot_bgcolor='rgba(0,0,0,0)',
-        font={'color': '#2c3e50'}
+        yaxis_title="Score / Hours",
+        hovermode="x unified",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=360,
+        margin=dict(l=24, r=24, t=48, b=24),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    
+    fig.update_xaxes(showgrid=True, gridcolor="rgba(128,128,128,0.18)")
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(128,128,128,0.18)")
     return fig
 
-def create_insight_card(title: str, content: str, agent: str, color: str = "#3498db"):
-    """Create a formatted insight card v2"""
+
+def create_finance_chart(
+    transactions: List[Dict[str, Any]],
+    budgets: List[Dict[str, Any]],
+) -> Tuple[Optional[go.Figure], Optional[go.Figure]]:
+    """Create theme-adaptive Plotly finance charts."""
+    fig_exp = None
+    fig_budget = None
+
+    if transactions:
+        df = pd.DataFrame(transactions)
+        if "type" in df.columns and "category" in df.columns and "amount" in df.columns:
+            expenses = df[df["type"] == "expense"]
+            if not expenses.empty:
+                by_cat = expenses.groupby("category", as_index=False)["amount"].sum()
+                fig_exp = px.pie(
+                    by_cat,
+                    values="amount",
+                    names="category",
+                    title="Expense Breakdown by Category",
+                    hole=0.42,
+                    color_discrete_sequence=px.colors.qualitative.Set2,
+                )
+                fig_exp.update_layout(
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    height=350,
+                    margin=dict(l=20, r=20, t=48, b=20),
+                )
+
+    if budgets:
+        df_b = pd.DataFrame(budgets)
+        if {"category", "monthly_limit", "current_spent"}.issubset(df_b.columns):
+            fig_budget = go.Figure(
+                data=[
+                    go.Bar(name="Spent", x=df_b["category"], y=df_b["current_spent"], marker_color="#ef4444"),
+                    go.Bar(name="Limit", x=df_b["category"], y=df_b["monthly_limit"], marker_color="#3b82f6"),
+                ]
+            )
+            fig_budget.update_layout(
+                barmode="group",
+                title="Monthly Budget vs Actual Spend",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                height=350,
+                margin=dict(l=24, r=24, t=48, b=24),
+            )
+            fig_budget.update_xaxes(showgrid=False)
+            fig_budget.update_yaxes(showgrid=True, gridcolor="rgba(128,128,128,0.18)")
+
+    return fig_exp, fig_budget
+
+
+def create_study_schedule(goals: List[Dict[str, Any]]) -> Optional[go.Figure]:
+    """Create theme-adaptive Plotly study goal progress chart."""
+    if not goals:
+        return None
+
+    df = pd.DataFrame(goals)
+    if "title" not in df.columns or "progress" not in df.columns:
+        return None
+
+    df = df.sort_values("progress", ascending=True)
+    fig = px.bar(
+        df,
+        x="progress",
+        y="title",
+        orientation="h",
+        title="Learning Goal Progress (%)",
+        text="progress",
+        color="progress",
+        color_continuous_scale="Viridis",
+    )
+    fig.update_traces(texttemplate="%{text}%", textposition="outside")
+    fig.update_layout(
+        xaxis=dict(range=[0, 112], showgrid=True, gridcolor="rgba(128,128,128,0.18)"),
+        yaxis_title="",
+        xaxis_title="Completion %",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=340,
+        margin=dict(l=24, r=24, t=48, b=24),
+        coloraxis_showscale=False,
+    )
+    return fig
+
+
+def create_insight_card(title: str, content: str, agent: str, color: str = "#3b82f6") -> str:
+    """Create a theme-adaptive formatted insight card."""
     agent_colors = {
-        "Health": "#2ecc71",
-        "Finance": "#f39c12",
-        "Study": "#3498db",
-        "Coordinator": "#9b59b6",
-        "Reflection": "#95a5a6"
+        "Health": "#10b981",
+        "Finance": "#f59e0b",
+        "Study": "#3b82f6",
+        "Coordinator": "#8b5cf6",
+        "Reflection": "#6366f1",
     }
-    
     card_color = agent_colors.get(agent, color)
-    
-    card = f"""
+
+    return f"""
     <div style="
-        background: linear-gradient(135deg, {card_color}20, {card_color}10);
+        background: linear-gradient(135deg, {card_color}1f, {card_color}0a);
         border-left: 4px solid {card_color};
-        padding: 24px;
+        border-top: 1px solid rgba(128,128,128,0.18);
+        border-right: 1px solid rgba(128,128,128,0.18);
+        border-bottom: 1px solid rgba(128,128,128,0.18);
+        padding: 20px 22px;
         border-radius: 12px;
-        margin: 16px 0;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        margin: 14px 0;
     ">
-        <div style="display: flex; align-items: center; margin-bottom: 16px;">
-            <div style="
-                width: 12px;
-                height: 12px;
+        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+            <span style="
+                width: 10px;
+                height: 10px;
                 background-color: {card_color};
                 border-radius: 50%;
-                margin-right: 12px;
-            "></div>
-            <h4 style="margin: 0; color: {card_color}; font-weight: 600; font-size: 18px;">{title}</h4>
+                display: inline-block;
+                margin-right: 10px;
+            "></span>
+            <h4 style="margin: 0; color: {card_color}; font-weight: 700; font-size: 16px;">{title}</h4>
         </div>
-        <p style="margin: 0; color: #2c3e50; line-height: 1.6; font-size: 14px;">{content}</p>
+        <p style="margin: 0; color: inherit; line-height: 1.6; font-size: 14px; opacity: 0.92;">{content}</p>
         <div style="
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid rgba(0,0,0,0.1);
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(128,128,128,0.2);
             font-size: 12px;
-            color: #7f8c8d;
+            opacity: 0.72;
         ">
-            🤖 <strong>Agent:</strong> {agent} | 🚀 <strong>LifeOps AI v2</strong>
+            🤖 <strong>Agent:</strong> {agent} | 🚀 <strong>LifeOps AI v2.0</strong>
         </div>
     </div>
     """
-    
-    return card
+
 
 def parse_agent_output(output: str) -> Dict[str, Any]:
-    """Parse agent output into structured data v2"""
+    """Parse agent output into structured data."""
     try:
-        # Try to extract JSON-like content
         if "```json" in output:
             json_str = output.split("```json")[1].split("```")[0].strip()
         elif "```" in output:
@@ -526,64 +505,59 @@ def parse_agent_output(output: str) -> Dict[str, Any]:
             if json_str.startswith("json"):
                 json_str = json_str[4:].strip()
         else:
-            # Look for JSON-like structure
             start_idx = output.find("{")
             end_idx = output.rfind("}")
             if start_idx != -1 and end_idx != -1:
-                json_str = output[start_idx:end_idx+1]
+                json_str = output[start_idx : end_idx + 1]
             else:
                 return {"raw_output": output}
-        
         return json.loads(json_str)
-    except:
+    except Exception:
         return {"raw_output": output}
 
+
 def extract_action_items(text: str) -> List[str]:
-    """Extract potential action items from text"""
-    # Regex patterns for action items
+    """Extract potential action items from text."""
     patterns = [
-        r"•\s*(.*?\.)",  # Bullet points
-        r"\d+\.\s*(.*?\.)",  # Numbered lists
-        r"-?\s*(.*?\.)",  # Dash lists
-        r"Action:\s*(.*?\.)",  # Action: format
-        r"Task:\s*(.*?\.)",  # Task: format
-        r"Do:\s*(.*?\.)",  # Do: format
+        r"•\s*(.*?\.)",
+        r"\d+\.\s*(.*?\.)",
+        r"-\s*(.*?\.)",
+        r"Action:\s*(.*?\.)",
+        r"Task:\s*(.*?\.)",
+        r"Do:\s*(.*?\.)",
     ]
-    
-    actions = []
+    actions: List[str] = []
     for pattern in patterns:
-        matches = re.findall(pattern, text)
-        actions.extend(matches)
-    
-    # Filter and clean
-    cleaned = []
+        actions.extend(re.findall(pattern, text))
+
+    cleaned: List[str] = []
+    seen = set()
     for action in actions:
-        action = action.strip()
-        if len(action) > 10 and not action.startswith("http"):  # Meaningful length, not URLs
-            cleaned.append(action[:200])  # Limit length
-    
-    return cleaned[:10]  # Return top 10
+        item = action.strip()
+        if len(item) > 12 and not item.startswith("http") and item.lower() not in seen:
+            seen.add(item.lower())
+            cleaned.append(item[:200])
+    return cleaned[:10]
+
 
 def create_weekly_summary(data: Dict[str, Any]) -> str:
-    """Create a weekly summary from data"""
-    summary = f"""
-    ## Weekly Summary - {datetime.now().strftime('%B %d, %Y')}
-    
-    **Performance Metrics:**
-    - Actions Completed: {data.get('completed', 0)}/{data.get('total', 0)}
-    - Study Hours: {data.get('study_hours', 0)}
-    - Exercise Sessions: {data.get('exercise', 0)}
-    - Average Sleep: {data.get('sleep_avg', 0):.1f} hours
-    
-    **Financial Summary:**
-    - Budget Spent: ${data.get('spent', 0):.2f}
-    - Savings: ${data.get('savings', 0):.2f}
-    - Bills Paid: {data.get('bills_paid', 0)}
-    
-    **Health Indicators:**
-    - Average Stress: {data.get('stress_avg', 0)}/10
-    - Energy Level: {data.get('energy_avg', 0)}/10
-    - Focus Score: {data.get('focus_avg', 0)}/10
-    """
-    
-    return summary
+    """Create a weekly summary from user metrics."""
+    return f"""
+## Weekly Summary - {datetime.now().strftime('%B %d, %Y')}
+
+**Performance Metrics:**
+- Actions Completed: {data.get('completed', 0)}/{data.get('total', 0)}
+- Study Hours: {data.get('study_hours', 0)}
+- Exercise Sessions: {data.get('exercise', 0)}
+- Average Sleep: {data.get('sleep_avg', 0):.1f} hours
+
+**Financial Summary:**
+- Budget Spent: ₹{data.get('spent', 0):,.2f}
+- Savings: ₹{data.get('savings', 0):,.2f}
+- Bills Paid: {data.get('bills_paid', 0)}
+
+**Health Indicators:**
+- Average Stress: {data.get('stress_avg', 0)}/10
+- Energy Level: {data.get('energy_avg', 0)}/10
+- Focus Score: {data.get('focus_avg', 0)}/10
+"""
